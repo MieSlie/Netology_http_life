@@ -1,6 +1,18 @@
 import React from 'react'
 
-const Clock = (props) => {
+interface ClockData {
+  id: number;
+  name: string;
+  offset: number;
+}
+
+interface ClockProps {
+  name: string;
+  offset: number;
+  onDelete: () => void;
+}
+
+const Clock: React.FC<ClockProps> = (props) => {
   const get_time = () => {
     const now = new Date()
     const utc = now.getTime() + now.getTimezoneOffset() * 60000
@@ -24,20 +36,23 @@ const Clock = (props) => {
 }
 
 const Clocks = () => {
-  const [clocks, set_clocks] = React.useState([])
-  const nameField = React.useRef(null)
-  const offsetField = React.useRef(null)
+  const [clocks, set_clocks] = React.useState<ClockData[]>([])
+  const nameField = React.useRef<HTMLInputElement>(null)
+  const offsetField = React.useRef<HTMLInputElement>(null)
 
   function add_clock(){
-      if (!nameField.current.value || offsetField.current.value === "") return
+      if (!nameField.current || !offsetField.current) return
+      const name = nameField.current.value
+      const offset = Number(offsetField.current.value)
+      if (!name || offsetField.current.value === "") return
       set_clocks(prev => [...prev, 
-        { id: Date.now(),name: nameField.current.value, offset: Number(offsetField.current.value)}
+        { id: Date.now(), name, offset }
       ])
       nameField.current.value = ''
       offsetField.current.value = ''
   }
 
-  function delete_clock(id){
+  function delete_clock(id: number){
     set_clocks(prev => prev.filter(c => c.id !== id))
   }
 

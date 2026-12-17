@@ -1,9 +1,13 @@
 import React from 'react'
 
+interface Note {
+  id: number | string;
+  content: string;
+}
 
 const Notes = () => {
-  const [notes, set_notes] = React.useState([])
-  const noteField = React.useRef(null)
+  const [notes, set_notes] = React.useState<Note[]>([])
+  const noteField = React.useRef<HTMLInputElement>(null)
 
   //получить все
   function get_notes(){
@@ -18,7 +22,7 @@ const Notes = () => {
 
   // добавить 
   function add_note(){
-    if (!noteField.current.value) return
+    if (!noteField.current || !noteField.current.value) return
     fetch("http://localhost:7070/notes", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -28,7 +32,7 @@ const Notes = () => {
   }
 
   //удалить
-  function delete_note(id){
+  function delete_note(id: number | string){
     fetch(`http://localhost:7070/notes/${id}`, {method: "DELETE"}).then(get_notes)
   }
 
@@ -56,4 +60,4 @@ const Notes = () => {
   )
 }
 
-export default Notes 
+export default Notes
